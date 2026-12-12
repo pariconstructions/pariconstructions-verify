@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Verify original PARI CONSTRUCTIONS digitally signed PDF certificates.">
+<meta name="theme-color" content="#fdf8ef">
+<title>PARI CONSTRUCTIONS - Certificate Verification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fdf8ef;color:#111}.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;background:#111;color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px}.brand b{letter-spacing:1px;font-size:14px}.brand small{color:#777;font-size:12px}.badge{background:#eef7ee;color:#2e7d32;font-size:12px;padding:7px 11px;border-radius:20px;font-weight:700;white-space:nowrap}h1{text-align:center;font-size:clamp(28px,6vw,38px);line-height:1.1;margin:24px 0 8px}.sub{text-align:center;color:#555;font-size:14px;line-height:1.6}.card{background:#fff;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.08);margin-top:20px}.card h2{margin:8px 0 6px}.card p{color:#777;font-size:13px;line-height:1.6;margin:0}.btn-orange{background:#e8590c;color:#fff;border:0;padding:13px 22px;border-radius:22px;font-weight:800;cursor:pointer;font-size:14px;margin-top:16px}.btn-blue{background:#0b3d91;color:#fff;border:0;padding:12px 22px;border-radius:22px;font-weight:800;cursor:pointer;font-size:14px;margin-top:10px}.btn-blue:disabled{opacity:.6;cursor:wait}.note{font-size:12px;color:#999;margin-top:12px}#result{display:none;margin-top:16px;padding:16px;border-radius:12px;font-size:14px;text-align:left;line-height:1.7;overflow-wrap:anywhere}#fileName{font-size:13px;color:#333;margin-top:10px}.info{background:#fff;border-radius:14px;padding:18px;margin-top:16px}.info h3{margin:0 0 8px;font-size:15px}.info p,.info li{font-size:13.5px;color:#444;line-height:1.7}.info ul{margin:8px 0 0;padding-left:20px}.steps{display:flex;gap:10px;margin-top:16px}.step{flex:1;background:#fff;border-radius:12px;padding:14px}.step b{font-size:13px}.step div{font-size:12px;color:#777;margin-top:4px;line-height:1.5}.trust{background:#fff;border-radius:14px;padding:16px;margin-top:14px;font-size:13.5px;line-height:1.8}.contact{background:#111;color:#fff;border-radius:14px;padding:20px;margin-top:16px;font-size:13.5px;line-height:1.8}.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}.tbl th,.tbl td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.tbl th{background:#f5f5f5}code{word-break:break-all}.muted{color:#666;font-size:12.5px}a{color:#0b3d91}@media(max-width:540px){.steps{flex-direction:column}.top{align-items:flex-start}.badge{font-size:11px}.card{padding:22px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand"><div class="logo" aria-hidden="true">🏛️</div><div><b>PARI CONSTRUCTIONS</b><br><small>Certificate Verification</small></div></div><div class="badge">✓ Official check</div></div>
+ <h1>Verify a PARI<br>CONSTRUCTIONS<br>certificate</h1>
+ <p class="sub">Check if your certificate is real and was issued by PARI CONSTRUCTIONS.</p>
+ <div class="info"><h3>For Customers — How to check in 30 seconds</h3>
+  <p><b>1.</b> You received a PDF certificate from us. Keep that PDF file.<br><b>2.</b> Click <b>Choose PDF to verify</b> below and select that PDF.<br><b>3.</b> Click <b>VERIFY NOW</b>.</p>
+  <p><b>What you will see:</b></p><ul>
+   <li>✅ <b>VERIFIED</b> = Every detected signature passes the supported CMS cryptographic checks, its signing certificate matches one of the four pinned authorised fingerprints, and the final signed revision has no detected trailing unsigned update.</li>
+   <li>❌ <b>NOT VERIFIED</b> = A signature is invalid, the signer is not authorised, or an integrity check fails. Do not accept it.</li>
+   <li>⚠️ <b>UNABLE TO VERIFY</b> = A required certificate or crypto library could not be loaded, or the PDF/signature uses unsupported or malformed data. No green result is shown.</li>
+   <li>⚠️ <b>Photo / Screenshot</b> = Cannot be verified. Upload the original PDF only.</li>
+  </ul>
+  <p class="muted">Your PDF is processed in this browser only. It is not uploaded. This verifier checks PKCS#7 / CMS signatures; it does not verify images, screenshots, or text.</p>
+  <div id="trustStatus" class="muted" role="status" aria-live="polite">Loading authorised certificates…</div>
+  <div id="hostNote" class="muted">Certificates are fetched only from this GitHub Pages site, using same-origin relative paths.</div>
+  <div id="forgeStatus" class="muted">Loading cryptographic library…</div>
+ </div>
+ <div class="card"><div style="font-size:28px" aria-hidden="true">⬆️</div><h2>Upload your PDF certificate</h2><p>Select the original PDF you received.</p>
+  <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden><br><button class="btn-orange" id="chooseBtn" type="button">📄 Choose PDF to verify</button>
+  <div id="fileName" aria-live="polite"></div><br><button class="btn-blue" id="verifyBtn" type="button" disabled>VERIFY NOW →</button><div id="result" role="status" aria-live="polite"></div>
+  <div class="note">PDF only • Maximum 20 MB • A photo or screenshot cannot be verified</div>
+ </div>
+ <div class="steps"><div class="step"><b>1. Upload PDF</b><div>Use the original PDF</div></div><div class="step"><b>2. Check signature</b><div>PKCS#7 hash + RSA check</div></div><div class="step"><b>3. Match signer</b><div>Fingerprint must match 1 of 4</div></div></div>
+ <div class="trust"><b>Authorised Signers — PARI CONSTRUCTIONS</b><br>
+  1. K RAGHAVENDER REDDY — <a href="K%20RAGHAVENDER%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
+  2. K BHANU PRAKASH REDDY — <a href="K%20BHANU%20PRAKASH%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
+  3. K MADHUSUDHAN REDDY — <a href="K%20MADHUSUDHAN%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
+  4. A B K STITHA PRAGNEY VAISHWIKH — <a href="A%20B%20K%20STITHA%20PRAGNEY%20VAISHWIKH%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
+  <span class="muted">Public .cer files only. Authorisation is determined by SHA-256 certificate fingerprint, never by signer name text alone.</span>
+ </div>
+ <div class="contact"><b style="font-size:15px">PARI CONSTRUCTIONS — Contact Us</b><br>
+  Avigna Enclave, P&amp;T Colony, Medipalli,<br>Medchal-Malkajgiri Dist, Telangana - 500098<br><br>
+  <b>K. RAGHAVENDER REDDY</b> — 9393974322<br>
+  <b>K. MADHUSUDHAN REDDY</b> — 9393974324<br>
+  <b>K. BHANU PRAKASH REDDY</b> — 9666522218<br>
+  <b>A B K STITHA PRAGNEY VAISHWIKH</b> — MANAGER — 8686563878<br><br>
+  GSTIN: 36ABBFP7553K1ZU &nbsp;|&nbsp; Email: pariconstructions1@gmail.com
+ </div>
+</div>
+<script>
+'use strict';
+(() => {
+ const MAX_FILE_BYTES = 20 * 1024 * 1024;
+ const PINNED = Object.freeze({
+  'K RAGHAVENDER REDDY':'5cfdf2a57b07c73a71fa12730b994cc2cb004b3b1210eab4a5a80bb3852d3845',
+  'K BHANU PRAKASH REDDY':'3a7354fcdae9db1d499665abeb5d0f430c470ef2f6f043ee9fe4c0ae27b4d878',
+  'K MADHUSUDHAN REDDY':'60bf9964ad13c8af9915aec7e0445b74560ccb591290d5a7bbcef487660ec6fa',
+  'A B K STITHA PRAGNEY VAISHWIKH':'9a7f78b870816e2eb7a0e1385c4e6ad32571bc6344384365a3173d6bea4062eb'
+ });
+ const TRUSTED = [
+  {name:'K RAGHAVENDER REDDY',paths:['K RAGHAVENDER REDDY PARI CONSTRUCTIONS.cer','certs/K RAGHAVENDER REDDY PARI CONSTRUCTIONS.cer','certs/k-raghavender-reddy.cer']},
+  {name:'K BHANU PRAKASH REDDY',paths:['K BHANU PRAKASH REDDY PARI CONSTRUCTIONS.cer','certs/K BHANU PRAKASH REDDY PARI CONSTRUCTIONS.cer','certs/k-bhanu-prakash-reddy.cer']},
+  {name:'K MADHUSUDHAN REDDY',paths:['K MADHUSUDHAN REDDY PARI CONSTRUCTIONS.cer','certs/K MADHUSUDHAN REDDY PARI CONSTRUCTIONS.cer','certs/k-madhusudhan-reddy.cer']},
+  {name:'A B K STITHA PRAGNEY VAISHWIKH',paths:['A B K STITHA PRAGNEY VAISHWIKH PARI CONSTRUCTIONS.cer','certs/A B K STITHA PRAGNEY VAISHWIKH PARI CONSTRUCTIONS.cer','certs/a-b-k-stitha-pragney-vaishwikh.cer']}
+ ];
+ const $ = id => document.getElementById(id);
+ const trustStatus = $('trustStatus'), forgeStatus = $('forgeStatus'), resultBox = $('result'), verifyBtn = $('verifyBtn');
+ const trustedByFingerprint = new Map();
+ let trustedLoaded = 0, trustedErrors = [], forgeReady = false, loadingPromise;
+ function node(tag, text){const n=document.createElement(tag); if(text!==undefined)n.textContent=String(text); return n;}
+ function showResult(kind, title, message, extra){
+  resultBox.replaceChildren(); resultBox.style.display='block';
+  resultBox.style.background = kind==='ok'?'#d4edda':kind==='bad'?'#f8d7da':'#fff3cd';
+  const b=node('b',title); resultBox.append(b,node('br'),node('span',message));
+  if(extra) resultBox.append(node('br'),extra);
+ }
+ function bytesToBinary(bytes){let s=''; for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length))); return s;}
+ function hex(bytes){return Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');}
+ async function sha256(bytes){return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));}
+ async function loadForge(){
+  if(window.forge)return true;
+  if(loadingPromise)return loadingPromise;
+  loadingPromise=(async()=>{
+   const urls=['https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js','https://unpkg.com/node-forge@1.3.1/dist/forge.min.js'];
+   for(const src of urls){
+    try{await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>{s.remove();reject(new Error('CDN load failed'));};document.head.append(s);}); if(window.forge)return true;}catch(e){}
+   }
+   return false;
+  })();
+  return loadingPromise;
+ }
+ function parseCert(buffer){
+  let der = new Uint8Array(buffer);
+  const txt = new TextDecoder().decode(der);
+  if(txt.includes('-----BEGIN CERTIFICATE-----')){
+   const b64=txt.replace(/-----BEGIN CERTIFICATE-----|-----END CERTIFICATE-----/g,'').replace(/\s/g,'');
+   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))throw new Error('Invalid PEM certificate');
+   const bin=atob(b64); der=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  }
+  const asn1=forge.asn1.fromDer(bytesToBinary(der));
+  return {der,cert:forge.pki.certificateFromAsn1(asn1)};
+ }
+ async function loadOne(t){
+  let last='No candidate path could be loaded';
+  for(const path of t.paths){
+   try{
+    const response=await fetch(path,{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok){last='HTTP '+response.status+' at '+path;continue;}
+    const parsed=parseCert(await response.arrayBuffer());
+    const fp=await sha256(parsed.der);
+    if(fp!==PINNED[t.name])throw new Error('SHA-256 fingerprint mismatch for '+t.name);
+    if(trustedByFingerprint.has(fp))throw new Error('Duplicate authorised certificate fingerprint');
+    trustedByFingerprint.set(fp,{name:t.name,cert:parsed.cert,fingerprint:fp});
+    return;
+   }catch(e){last=e.message;}
+  }
+  throw new Error(t.name+': '+last);
+ }
+ async function loadTrusted(){
+  trustedByFingerprint.clear();trustedErrors=[];
+  for(const t of TRUSTED){try{await loadOne(t);}catch(e){trustedErrors.push(e.message);}}
+  trustedLoaded=trustedByFingerprint.size;
+  trustStatus.textContent='Authorised certificates loaded: '+trustedLoaded+' / 4'+(trustedErrors.length?' — '+trustedErrors.join(' | '):' — all pinned fingerprints match.');
+ }
+ function findSignatures(bytes){
+  const text=new TextDecoder('latin1').decode(bytes), found=[];
+  const re=/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g;let m;
+  while((m=re.exec(text))!==null){
+   const br=m.slice(1).map(Number), from=m.index+m[0].length, chunk=text.slice(from,Math.min(text.length,from+30000));
+   const cm=/\/Contents\s*<([0-9a-fA-F\s]+)>/.exec(chunk);
+   if(!cm)continue;
+   const h=cm[1].replace(/\s/g,'');if(!h.length||h.length%2)continue;
+   found.push({br,hex:h,position:m.index});
+  }
+  return found;
+ }
+ function derExactLength(bin){
+  if(bin.length<2||bin.charCodeAt(0)!==0x30)throw new Error('CMS DER does not start with ASN.1 SEQUENCE');
+  const b1=bin.charCodeAt(1);let header=2,len;
+  if((b1&0x80)===0)len=b1;
+  else {const n=b1&0x7f;if(n===0||n>4||bin.length<2+n)throw new Error('Invalid CMS DER length header');header+=n;len=0;for(let i=0;i<n;i++)len=len*256+bin.charCodeAt(2+i);}
+  const total=header+len;if(total>bin.length||total<header)throw new Error('CMS DER length exceeds /Contents');
+  return bin.slice(0,total);
+ }
+ function oidHash(oid){return ({'2.16.840.1.101.3.4.2.1':'SHA-256','2.16.840.1.101.3.4.2.2':'SHA-384','2.16.840.1.101.3.4.2.3':'SHA-512'})[oid]||null;}
+ function rsaHash(oid){return ({'1.2.840.113549.1.1.11':'SHA-256','1.2.840.113549.1.1.12':'SHA-384','1.2.840.113549.1.1.13':'SHA-512'})[oid]||null;}
+ function serialNorm(s){return String(s||'').toLowerCase().replace(/^0+/,'')||'0';}
+ function asn1Der(obj){return forge.asn1.toDer(obj).getBytes();}
+ function certDer(cert){return new Uint8Array(forge.asn1.toDer(forge.pki.certificateToAsn1(cert)).getBytes().split('').map(c=>c.charCodeAt(0)));}
+ function getAttr(attrs,oid){return (attrs||[]).find(a=>a.type===oid)||null;}
+ function canonicalDn(attrs){return (attrs||[]).map(a=>String(a.type||'')+'='+String(a.value||'')).sort().join('|');}
+ function getSignerCert(p7,signer){
+  if(!signer.issuer||!signer.serialNumber)throw new Error('SignerInfo issuer or serial number is absent');
+  const wantedIssuer=canonicalDn(forge.pki.distinguishedNameFromAsn1(signer.issuer).attributes), wantedSerial=serialNorm(signer.serialNumber);
+  const matches=(p7.certificates||[]).filter(c=>serialNorm(c.serialNumber)===wantedSerial && canonicalDn(c.issuer&&c.issuer.attributes)===wantedIssuer);
+  if(matches.length!==1)throw new Error(matches.length?'Ambiguous issuer + serial certificate match':'No embedded certificate matches SignerInfo issuer + serial');
+  return matches[0];
+ }
+ async function verifySignature(bytes,sig){
+  const [a,b,c,d]=sig.br;
+  if(![a,b,c,d].every(Number.isSafeInteger)||a!==0||b<=0||c<=b||d<=0||c+d>bytes.length)throw new Error('Malformed or out-of-bounds PDF ByteRange');
+  if(c-(a+b)!==sig.hex.length+2)throw new Error('ByteRange gap does not equal /Contents hex length + angle brackets');
+  const der=derExactLength(forge.util.hexToBytes(sig.hex));
+  const p7=forge.pkcs7.messageFromAsn1(forge.asn1.fromDer(der,false));
+  if(!p7.signers||p7.signers.length===0)throw new Error('CMS contains no SignerInfo');
+  const digestInput=new Uint8Array(b+d);digestInput.set(bytes.subarray(a,a+b),0);digestInput.set(bytes.subarray(c,c+d),b);
+  p7.content=forge.util.createBuffer(bytesToBinary(digestInput));
+  const signerResults=[];
+  for(let i=0;i<p7.signers.length;i++){
+   const signer=p7.signers[i], hashName=oidHash(signer.digestAlgorithm);
+   if(!hashName)throw new Error('SignerInfo '+(i+1)+': unsupported/rejected CMS digest OID '+signer.digestAlgorithm+' (only SHA-256/384/512 allowed)');
+   const sigOid=String(signer.signatureAlgorithm||'');
+   if(sigOid==='1.2.840.113549.1.1.4')throw new Error('SignerInfo '+(i+1)+': MD5 with RSA is rejected');
+   if(sigOid==='1.2.840.113549.1.1.5')throw new Error('SignerInfo '+(i+1)+': SHA-1 with RSA is rejected');
+   if(sigOid==='1.2.840.113549.1.1.10')throw new Error('SignerInfo '+(i+1)+': RSA-PSS is unsupported by this browser verifier');
+   const implied=rsaHash(sigOid);
+   if(!implied && sigOid!=='1.2.840.113549.1.1.1')throw new Error('SignerInfo '+(i+1)+': unsupported signature algorithm OID '+sigOid);
+   if(implied&&implied!==hashName)throw new Error('SignerInfo '+(i+1)+': CMS digest and RSA signature algorithms do not match');
+   const cert=getSignerCert(p7,signer);
+   if(!cert.publicKey||cert.publicKey.n===undefined)throw new Error('SignerInfo '+(i+1)+': signer certificate is not an RSA certificate');
+   const fingerprint=await sha256(certDer(cert));
+   const authorised=trustedByFingerprint.get(fingerprint);
+   if(!authorised)throw new Error('SignerInfo '+(i+1)+': signer certificate fingerprint is not one of the four authorised pinned certificates');
+   const mdAttr=getAttr(signer.authenticatedAttributes,'1.2.840.113549.1.9.4');
+   if(!mdAttr||!mdAttr.value||!mdAttr.value[0])throw new Error('SignerInfo '+(i+1)+': CMS messageDigest authenticated attribute is missing');
+   const calculated=hex(new Uint8Array(await crypto.subtle.digest(hashName,digestInput)));
+   const declared=forge.util.bytesToHex(mdAttr.value[0].value).toLowerCase();
+   if(calculated!==declared)throw new Error('SignerInfo '+(i+1)+': PDF ByteRange digest does not match CMS messageDigest');
+   const st=getAttr(signer.authenticatedAttributes,'1.2.840.113549.1.9.5');
+   signerResults.push({name:authorised.name,fingerprint,hashName,hasSigningTime:!!st,hasTrustedTimestamp:false});
+  }
+  // node-forge verifies every SignerInfo in this CMS message. A failure by any
+  // signer rejects the whole PDF signature; no signer is silently skipped.
+  let cryptoOk=false;try{cryptoOk=p7.verify();}catch(e){throw new Error('CMS signature verification error: '+e.message);}
+  if(!cryptoOk)throw new Error('CMS public-key signature verification failed for one or more SignerInfo entries');
+  return {signers:signerResults,cryptoOk:true,coveredEnd:c+d};
+ }
+ function checkFinalRevision(bytes,sigs,verified){
+  const ordered=verified.slice().sort((x,y)=>x.coveredEnd-y.coveredEnd);
+  for(let i=1;i<ordered.length;i++)if(ordered[i].coveredEnd<=ordered[i-1].coveredEnd)throw new Error('Signature ByteRange revisions are not strictly increasing');
+  const end=ordered[ordered.length-1].coveredEnd;
+  const tail=new TextDecoder('latin1').decode(bytes.subarray(end)).replace(/[\x00\x09\x0a\x0c\x0d\x20]/g,'').replace(/%%EOF/g,'');
+  if(tail.length)throw new Error('Unsigned bytes or an unverified incremental update follow the final signature');
+ }
+
+ async function verifyFile(){
+  const f=$('pdfFile').files[0];if(!f){showResult('warn','⚠️ SELECT A PDF','Please choose the original signed PDF first.');return;}
+  verifyBtn.disabled=true;showResult('warn','Checking…','Checking the PDF locally in your browser.');
+  try{
+   if(f.size>MAX_FILE_BYTES)throw new Error('File exceeds the 20 MB limit');
+   if(!forgeReady)throw new Error('Cryptographic library did not load. Check your connection or use the self-hosted forge file.');
+   if(trustedLoaded!==4)throw new Error('Authorised certificates loaded: '+trustedLoaded+' / 4. Verification is blocked. '+trustedErrors.join(' | '));
+   const bytes=new Uint8Array(await f.arrayBuffer());
+   if(bytes.length<8||new TextDecoder('latin1').decode(bytes.subarray(0,5))!=='%PDF-')throw new Error('File header is not %PDF-. Upload the original PDF, not an image or screenshot.');
+   const sigs=findSignatures(bytes);if(!sigs.length)throw new Error('No PDF digital signature ByteRange / Contents pair was found');
+   const checked=[];for(const sig of sigs)checked.push(await verifySignature(bytes,sig));
+   checkFinalRevision(bytes,sigs,checked);
+   const details=node('div');
+   const table=node('table');table.className='tbl';const trh=node('tr');['PDF signature / SignerInfo','Crypto','Authorised signer','Time evidence'].forEach(x=>trh.append(node('th',x)));table.append(trh);
+   checked.forEach((sigResult,i)=>sigResult.signers.forEach((x,j)=>{const tr=node('tr');tr.append(node('td','#'+(i+1)+' / signer '+(j+1)+' ('+x.hashName+')'),node('td','Valid'),node('td',x.name+' — fingerprint matched'),node('td','Signing time was NOT independently established. No validated RFC 3161 timestamp was established.'));table.append(tr);}));
+   const signerInfoCount=checked.reduce((n,x)=>n+x.signers.length,0);
+   details.append(table,node('p','PDF signatures found: '+sigs.length+'. CMS SignerInfo entries checked: '+signerInfoCount+'. File size: '+bytes.length+' bytes. All detected SignerInfo entries passed the configured CMS checks; all signer fingerprints matched the pinned allowlist; final trailing revision check passed.'));
+   showResult('ok','✅ VERIFIED', 'All '+sigs.length+' detected PDF signature(s), including every CMS SignerInfo entry, passed the supported cryptographic checks and matched an authorised PARI CONSTRUCTIONS certificate. No trailing unsigned update was detected.',details);
+  }catch(e){showResult('bad','❌ NOT VERIFIED / UNABLE TO VERIFY',e&&e.message?e.message:String(e));}
+  finally{verifyBtn.disabled=!(forgeReady&&trustedLoaded===4);}
+ }
+ $('chooseBtn').addEventListener('click',()=>$('pdfFile').click());
+ $('pdfFile').addEventListener('change',e=>{$('fileName').textContent=e.target.files[0]?'Selected: '+e.target.files[0].name+' — Now click VERIFY NOW':'';resultBox.style.display='none';});
+ verifyBtn.addEventListener('click',verifyFile);
+ async function init(){
+  const results=await Promise.all([loadForge(),loadTrusted()]);forgeReady=results[0];
+  forgeStatus.textContent=forgeReady?'Cryptographic library loaded (node-forge 1.3.1).':'Unable to load node-forge from either CDN.';
+  verifyBtn.disabled=!(forgeReady&&trustedLoaded===4);
+ }
+ init().catch(e=>{forgeStatus.textContent='Initialisation failed: '+e.message;verifyBtn.disabled=true;});
+})();
+</script>
+</body>
+</html>
