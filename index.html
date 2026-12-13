@@ -3,52 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Verify original PARI CONSTRUCTIONS digitally signed PDF certificates.">
-<meta name="theme-color" content="#fdf8ef">
-<title>PARI CONSTRUCTIONS - Certificate Verification</title>
+<meta name="description" content="Verify digitally signed PARI CONSTRUCTIONS PDF certificates.">
+<meta name="theme-color" content="#f7f8fa">
+<title>PARI CONSTRUCTIONS | PDF Verification</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fdf8ef;color:#111}.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{display:flex;gap:10px;align-items:center}.logo{width:38px;height:38px;background:#111;color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px}.brand b{letter-spacing:1px;font-size:14px}.brand small{color:#777;font-size:12px}.badge{background:#eef7ee;color:#2e7d32;font-size:12px;padding:7px 11px;border-radius:20px;font-weight:700;white-space:nowrap}h1{text-align:center;font-size:clamp(28px,6vw,38px);line-height:1.1;margin:24px 0 8px}.sub{text-align:center;color:#555;font-size:14px;line-height:1.6}.card{background:#fff;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.08);margin-top:20px}.card h2{margin:8px 0 6px}.card p{color:#777;font-size:13px;line-height:1.6;margin:0}.btn-orange{background:#e8590c;color:#fff;border:0;padding:13px 22px;border-radius:22px;font-weight:800;cursor:pointer;font-size:14px;margin-top:16px}.btn-blue{background:#0b3d91;color:#fff;border:0;padding:12px 22px;border-radius:22px;font-weight:800;cursor:pointer;font-size:14px;margin-top:10px}.btn-blue:disabled{opacity:.6;cursor:wait}.note{font-size:12px;color:#999;margin-top:12px}#result{display:none;margin-top:16px;padding:16px;border-radius:12px;font-size:14px;text-align:left;line-height:1.7;overflow-wrap:anywhere}#fileName{font-size:13px;color:#333;margin-top:10px}.info{background:#fff;border-radius:14px;padding:18px;margin-top:16px}.info h3{margin:0 0 8px;font-size:15px}.info p,.info li{font-size:13.5px;color:#444;line-height:1.7}.info ul{margin:8px 0 0;padding-left:20px}.steps{display:flex;gap:10px;margin-top:16px}.step{flex:1;background:#fff;border-radius:12px;padding:14px}.step b{font-size:13px}.step div{font-size:12px;color:#777;margin-top:4px;line-height:1.5}.trust{background:#fff;border-radius:14px;padding:16px;margin-top:14px;font-size:13.5px;line-height:1.8}.contact{background:#111;color:#fff;border-radius:14px;padding:20px;margin-top:16px;font-size:13.5px;line-height:1.8}.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}.tbl th,.tbl td{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.tbl th{background:#f5f5f5}code{word-break:break-all}.muted{color:#666;font-size:12.5px}a{color:#0b3d91}@media(max-width:540px){.steps{flex-direction:column}.top{align-items:flex-start}.badge{font-size:11px}.card{padding:22px 14px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f7f8fa;color:#172033}
+.wrap{width:min(760px,100%);margin:0 auto;padding:24px 16px 36px}
+header{display:flex;align-items:center;gap:14px;padding:8px 2px 22px;border-bottom:1px solid #e5e8ee}
+.brand-logo{width:58px;height:58px;object-fit:contain;border-radius:10px;background:#fff}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:1px;margin:0}
+.brand-sub{font-size:12px;color:#697386;margin-top:5px}
+.hero{text-align:center;padding:28px 8px 18px}
+h1{font-size:clamp(25px,5vw,34px);margin:0 0 8px;color:#14294b}
+.hero p{margin:0;color:#687386;font-size:14px;line-height:1.5}
+.card,.panel{background:#fff;border:1px solid #e6eaf0;border-radius:15px;padding:22px;margin-top:16px;box-shadow:0 5px 18px rgba(20,41,75,.045)}
+.card{text-align:center}
+.card h2{font-size:19px;margin:0 0 7px;color:#14294b}
+.card p{font-size:13px;color:#707b8c;margin:0;line-height:1.5}
+button{border:0;border-radius:8px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:#173b69;color:white;margin-top:16px}
+.verify{background:#d9a441;color:#172033;margin-top:12px;min-width:170px}
+.verify:disabled{opacity:.55;cursor:wait}
+#fileName{font-size:13px;color:#465267;margin-top:12px;overflow-wrap:anywhere}
+#result{display:none;margin-top:16px;padding:15px;border-radius:10px;font-size:14px;text-align:left;line-height:1.65;overflow-wrap:anywhere}
+.status{font-size:12px;color:#788396;line-height:1.6;margin-top:10px}
+.panel h3{font-size:15px;margin:0 0 12px;color:#14294b}
+.signer{padding:9px 0;border-top:1px solid #edf0f4;font-size:13px;line-height:1.6}
+.signer:first-of-type{border-top:0}
+a{color:#174d88;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+.contact{font-size:13px;line-height:1.9;color:#39465a}
+.contact b{color:#172033}
+.contact .company{font-size:16px;font-weight:800;color:#fff;letter-spacing:.4px;margin-bottom:8px}
+.contact-panel{background:#14294b;color:#e9eef6;border:0}
+.contact-panel .contact,.contact-panel .contact b{color:#e9eef6}
+@media(max-width:520px){.wrap{padding:16px 12px 28px}.card,.panel{padding:18px}.brand-logo{width:50px;height:50px}.brand-name{font-size:16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
- <div class="top"><div class="brand"><div class="logo" aria-hidden="true">🏛️</div><div><b>PARI CONSTRUCTIONS</b><br><small>Certificate Verification</small></div></div><div class="badge">✓ Official check</div></div>
- <h1>Verify a PARI<br>CONSTRUCTIONS<br>certificate</h1>
- <p class="sub">Check if your certificate is real and was issued by PARI CONSTRUCTIONS.</p>
- <div class="info"><h3>For Customers — How to check in 30 seconds</h3>
-  <p><b>1.</b> You received a PDF certificate from us. Keep that PDF file.<br><b>2.</b> Click <b>Choose PDF to verify</b> below and select that PDF.<br><b>3.</b> Click <b>VERIFY NOW</b>.</p>
-  <p><b>What you will see:</b></p><ul>
-   <li>✅ <b>VERIFIED</b> = Every detected signature passes the supported CMS cryptographic checks, its signing certificate matches one of the four pinned authorised fingerprints, and the final signed revision has no detected trailing unsigned update.</li>
-   <li>❌ <b>NOT VERIFIED</b> = A signature is invalid, the signer is not authorised, or an integrity check fails. Do not accept it.</li>
-   <li>⚠️ <b>UNABLE TO VERIFY</b> = A required certificate or crypto library could not be loaded, or the PDF/signature uses unsupported or malformed data. No green result is shown.</li>
-   <li>⚠️ <b>Photo / Screenshot</b> = Cannot be verified. Upload the original PDF only.</li>
-  </ul>
-  <p class="muted">Your PDF is processed in this browser only. It is not uploaded. This verifier checks PKCS#7 / CMS signatures; it does not verify images, screenshots, or text.</p>
-  <div id="trustStatus" class="muted" role="status" aria-live="polite">Loading authorised certificates…</div>
-  <div id="hostNote" class="muted">Certificates are fetched only from this GitHub Pages site, using same-origin relative paths.</div>
-  <div id="forgeStatus" class="muted">Loading cryptographic library…</div>
- </div>
- <div class="card"><div style="font-size:28px" aria-hidden="true">⬆️</div><h2>Upload your PDF certificate</h2><p>Select the original PDF you received.</p>
-  <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden><br><button class="btn-orange" id="chooseBtn" type="button">📄 Choose PDF to verify</button>
-  <div id="fileName" aria-live="polite"></div><br><button class="btn-blue" id="verifyBtn" type="button" disabled>VERIFY NOW →</button><div id="result" role="status" aria-live="polite"></div>
-  <div class="note">PDF only • Maximum 20 MB • A photo or screenshot cannot be verified</div>
- </div>
- <div class="steps"><div class="step"><b>1. Upload PDF</b><div>Use the original PDF</div></div><div class="step"><b>2. Check signature</b><div>PKCS#7 hash + RSA check</div></div><div class="step"><b>3. Match signer</b><div>Fingerprint must match 1 of 4</div></div></div>
- <div class="trust"><b>Authorised Signers — PARI CONSTRUCTIONS</b><br>
-  1. K RAGHAVENDER REDDY — <a href="K%20RAGHAVENDER%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
-  2. K BHANU PRAKASH REDDY — <a href="K%20BHANU%20PRAKASH%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
-  3. K MADHUSUDHAN REDDY — <a href="K%20MADHUSUDHAN%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
-  4. A B K STITHA PRAGNEY VAISHWIKH — <a href="A%20B%20K%20STITHA%20PRAGNEY%20VAISHWIKH%20PARI%20CONSTRUCTIONS.cer" download>Download Certificate File (.cer)</a><br>
-  <span class="muted">Public .cer files only. Authorisation is determined by SHA-256 certificate fingerprint, never by signer name text alone.</span>
- </div>
- <div class="contact"><b style="font-size:15px">PARI CONSTRUCTIONS — Contact Us</b><br>
-  Avigna Enclave, P&amp;T Colony, Medipalli,<br>Medchal-Malkajgiri Dist, Telangana - 500098<br><br>
-  <b>K. RAGHAVENDER REDDY</b> — 9393974322<br>
-  <b>K. MADHUSUDHAN REDDY</b> — 9393974324<br>
-  <b>K. BHANU PRAKASH REDDY</b> — 9666522218<br>
-  <b>A B K STITHA PRAGNEY VAISHWIKH</b> — MANAGER — 8686563878<br><br>
-  GSTIN: 36ABBFP7553K1ZU &nbsp;|&nbsp; Email: pariconstructions1@gmail.com
- </div>
+ <header>
+  <img class="brand-logo" src="logo.png" alt="PARI CONSTRUCTIONS logo">
+  <div><p class="brand-name">PARI CONSTRUCTIONS</p><div class="brand-sub">Digital Certificate Verification</div></div>
+ </header>
+ <section class="hero">
+  <h1>PDF Signature Verification</h1>
+  <p>Upload the original PDF certificate to check its digital signature.</p>
+ </section>
+ <section class="card">
+  <h2>Verify PDF Certificate</h2>
+  <p>Your PDF is checked locally in your browser and is not uploaded.</p>
+  <input type="file" id="pdfFile" accept="application/pdf,.pdf" hidden>
+  <button class="primary" id="chooseBtn" type="button">Choose PDF</button>
+  <div id="fileName" aria-live="polite"></div>
+  <button class="verify" id="verifyBtn" type="button" disabled>VERIFY NOW</button>
+  <div id="result" role="status" aria-live="polite"></div>
+  <div class="status" id="trustStatus" role="status" aria-live="polite">Loading authorised certificates…</div>
+  <div class="status" id="forgeStatus">Loading verification libraries…</div>
+  <div id="hostNote" hidden>Certificates are fetched from this GitHub Pages site.</div>
+ </section>
+ <section class="panel">
+  <h3>Authorised Signers</h3>
+  <div class="signer"><b>K. RAGHAVENDER REDDY</b> — <a href="K%20RAGHAVENDER%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download certificate</a></div>
+  <div class="signer"><b>K. BHANU PRAKASH REDDY</b> — <a href="K%20BHANU%20PRAKASH%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download certificate</a></div>
+  <div class="signer"><b>K. MADHUSUDHAN REDDY</b> — <a href="K%20MADHUSUDHAN%20REDDY%20PARI%20CONSTRUCTIONS.cer" download>Download certificate</a></div>
+  <div class="signer"><b>A B K STITHA PRAGNEY VAISHWIKH</b> — <a href="A%20B%20K%20STITHA%20PRAGNEY%20VAISHWIKH%20PARI%20CONSTRUCTIONS.cer" download>Download certificate</a></div>
+ </section>
+ <section class="panel contact-panel">
+  <div class="contact">
+   <div class="company">PARI CONSTRUCTIONS</div>
+   Avigna Enclave, P&amp;T Colony, Medipalli,<br>Medchal-Malkajgiri Dist, Telangana - 500098<br><br>
+   <b>K. RAGHAVENDER REDDY</b> — 9393974322<br>
+   <b>K. MADHUSUDHAN REDDY</b> — 9393974324<br>
+   <b>K. BHANU PRAKASH REDDY</b> — 9666522218<br>
+   <b>A B K STITHA PRAGNEY VAISHWIKH</b> — MANAGER — 8686563878<br><br>
+   GSTIN: 36ABBFP7553K1ZU<br>Email: <a href="mailto:pariconstructions1@gmail.com" style="color:#f2c66d">pariconstructions1@gmail.com</a>
+  </div>
+ </section>
 </div>
 <script>
 'use strict';
